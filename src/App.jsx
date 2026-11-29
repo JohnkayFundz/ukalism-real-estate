@@ -66,6 +66,7 @@ function App() {
     supabase
       .from('vehicles')
       .select('id,title,make,model,year,condition,price,location,mileage,transmission,fuel_type,body_type,images,cover_image')
+      .eq('is_demo', false)
       .order('id', { ascending: false })
       .limit(3)
       .then(({ data }) => {
