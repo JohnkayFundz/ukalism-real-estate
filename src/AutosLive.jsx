@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from './lib/supabase'
-import fallbackAutos from './data/autos'
 import './autos.css'
 
 const WHATSAPP_NUMBER = '2349041367161'
@@ -36,7 +35,7 @@ const formatShortNaira = (value) => {
 }
 
 function AutosLive() {
-  const [autos, setAutos] = useState(fallbackAutos)
+  const [autos, setAutos] = useState([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [condition, setCondition] = useState('All Conditions')
@@ -57,11 +56,18 @@ function AutosLive() {
     supabase
       .from('vehicles')
       .select('*')
+      .eq('is_demo', false)
       .order('id', { ascending: false })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return
-        if (data?.length) setAutos(data)
+        setAutos(!error && Array.isArray(data) ? data : [])
         setLoading(false)
+      })
+      .catch(() => {
+        if (active) {
+          setAutos([])
+          setLoading(false)
+        }
       })
     return () => { active = false }
   }, [])
