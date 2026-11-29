@@ -22,15 +22,6 @@ import './home-autos.css'
 
 const WHATSAPP_NUMBER = '2349041367161'
 
-const videoFrameStyle = {
-  width: '100%',
-  aspectRatio: '16 / 9',
-  display: 'block',
-  border: 0,
-  borderRadius: '18px',
-  background: '#111',
-}
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [selectedProperty, setSelectedProperty] = useState(null)
@@ -214,22 +205,6 @@ function App() {
                   <h2>About This Property</h2>
                   <p>{selectedProperty.description}</p>
                 </section>
-
-                {selectedProperty.video_url && (
-                  <section className="details-section property-video-section">
-                    <h2>Property Video Tour</h2>
-                    <div className="property-video-frame">
-                      <video
-                        src={selectedProperty.video_url}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        style={videoFrameStyle}
-                        aria-label={`Video tour of ${selectedProperty.title}`}
-                      />
-                    </div>
-                  </section>
-                )}
 
                 <section className="details-section">
                   <h2>Property Features</h2>
