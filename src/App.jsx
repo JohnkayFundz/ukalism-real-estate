@@ -39,11 +39,10 @@ function App() {
     supabase
       .from('properties')
       .select('*')
-      .eq('is_demo', false)
       .order('id', { ascending: false })
       .then(({ data, error }) => {
         if (!active) return
-        if (!error && Array.isArray(data)) setProperties(data)
+        if (!error && Array.isArray(data)) setProperties(data.filter((property) => (property.images?.length > 0) || Boolean(property.image)))
         setPropertiesLoading(false)
       })
       .catch(() => {
@@ -333,6 +332,7 @@ function App() {
                     <div className="property-image">
                       <img src={image} alt={property.title} />
                       <span className="property-badge">{property.type}</span>
+                      {property.is_demo && <span style={{ position: "absolute", top: 12, right: 12, zIndex: 2, background: "#f5d98b", color: "#392b0b", borderRadius: 20, padding: "5px 10px", fontSize: 11, fontWeight: 700 }}>DEMO</span>}
                       <button className="property-image-button" onClick={() => openProperty(property)}><span className="view-property-label">View Property</span><ArrowRight size={18} /></button>
                     </div>
                     <div className="property-card-body">
