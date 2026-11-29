@@ -177,7 +177,6 @@ function AutosLive() {
                 <div><strong>{selected.condition}</strong><span>Condition</span></div>
               </div>
 
-              {selected.video_url && <section className="vehicle-section"><h2>Vehicle Video Tour</h2><video className="vehicle-video" src={selected.video_url} controls playsInline preload="metadata" /></section>}
               <section className="vehicle-section"><h2>About This Vehicle</h2><p>{selected.description}</p></section>
               <section className="vehicle-section"><h2>Features</h2><div className="vehicle-features">{(selected.features || []).map((feature) => <span key={feature}>{feature}</span>)}</div></section>
             </section>
