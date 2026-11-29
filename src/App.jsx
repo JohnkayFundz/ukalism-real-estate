@@ -164,6 +164,7 @@ function App() {
               <div className="details-image">
                 {images.length > 0 && <img src={images[currentImage]} alt={selectedProperty.title} />}
                 <span className="details-badge">{selectedProperty.type}</span>
+                {selectedProperty.is_demo && <span style={{ position: "absolute", top: 12, right: 12, zIndex: 2, background: "#f5d98b", color: "#392b0b", borderRadius: 20, padding: "6px 11px", fontSize: 11, fontWeight: 700 }}>DEMO LISTING</span>}
                 {images.length > 1 && (
                   <>
                     <button className="gallery-arrow gallery-arrow-left" onClick={previousImage} aria-label="Previous property image"><ArrowLeft size={20} /></button>
