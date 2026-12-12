@@ -1,16 +1,60 @@
-# React + Vite
+# Ukalism Properties & Autos
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + Vite property and vehicle discovery experience for Ukalism Properties & Autos.
 
-Currently, two official plugins are available:
+## Product overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The public experience presents selected property opportunities and vehicle listings, with location and category filters, listing details, image galleries, and direct enquiry actions. Property and vehicle records are read from the project's configured Supabase data source.
 
-## React Compiler
+## Application routes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `/` — property discovery and enquiry experience
+- `/autos` — vehicle listings
+- `/admin` — administration dashboard
+- `/admin/properties` — property management
+- `/admin/autos` — vehicle management
 
-## Expanding the ESLint configuration
+The availability of administrative routes does not replace server-side authorization. Keep Supabase Row Level Security and role checks enabled for every privileged operation.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Technology
+
+- React 19
+- Vite 8
+- Supabase JavaScript client
+- Lucide icons
+- Responsive CSS
+
+## Local development
+
+Requirements: Node.js 20.19+ or 22.12+.
+
+```bash
+npm install
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+## Configuration and security
+
+Configure the Supabase project URL and publishable/anonymous key using the environment variables expected by `src/lib/supabase`. Never commit service-role keys or other privileged credentials.
+
+Before production changes, verify:
+
+- Supabase Row Level Security policies for properties and vehicles.
+- Admin authorization for all create, update, and delete operations.
+- Public listing queries expose only approved public records.
+- Enquiry contact details and business identity are correct.
+- Demo records are clearly identified and are not presented as verified offers.
+
+## Quality checklist
+
+- Test the public property and vehicle routes on mobile and desktop.
+- Check listing filters, image galleries, empty states, and enquiry links.
+- Confirm missing images and Supabase errors produce useful fallback states.
+- Run lint and production build before deployment.
+
+## Project status
+
+This repository contains a working application codebase. Feature availability and listing accuracy depend on the connected Supabase project and its data; verify the live environment before representing any listing as currently available.
