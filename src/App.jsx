@@ -33,39 +33,65 @@ function App() {
   const [autosLoading, setAutosLoading] = useState(true)
   const [properties, setProperties] = useState([])
   const [propertiesLoading, setPropertiesLoading] = useState(true)
+  const [propertiesError, setPropertiesError] = useState('')
+  const [autosError, setAutosError] = useState('')
+  const [inventoryRefreshKey, setInventoryRefreshKey] = useState(0)
 
   useEffect(() => {
     let active = true
+    setPropertiesLoading(true)
+    setPropertiesError('')
     supabase
       .from('properties')
       .select('*')
       .order('id', { ascending: false })
       .then(({ data, error }) => {
         if (!active) return
-        if (!error && Array.isArray(data)) setProperties(data.filter((property) => (property.images?.length > 0) || Boolean(property.image)))
+        if (error) {
+          setPropertiesError('Property listings are temporarily unavailable. Please try again shortly.')
+          setProperties([])
+        } else {
+          setProperties(Array.isArray(data) ? data.filter((property) => (property.images?.length > 0) || Boolean(property.image)) : [])
+        }
         setPropertiesLoading(false)
       })
       .catch(() => {
-        if (active) setPropertiesLoading(false)
+        if (!active) return
+        setPropertiesError('Property listings are temporarily unavailable. Please try again shortly.')
+        setProperties([])
+        setPropertiesLoading(false)
       })
     return () => { active = false }
-  }, [])
+  }, [inventoryRefreshKey])
 
   useEffect(() => {
     let active = true
+    setAutosLoading(true)
+    setAutosError('')
     supabase
       .from('vehicles')
       .select('id,title,make,model,year,condition,price,location,mileage,transmission,fuel_type,body_type,images,cover_image')
       .eq('is_demo', false)
       .order('id', { ascending: false })
       .limit(3)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return
-        setAutos(data || [])
+        if (error) {
+          setAutosError('Vehicle listings are temporarily unavailable. Please try again shortly.')
+          setAutos([])
+        } else {
+          setAutos(data || [])
+        }
+        setAutosLoading(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setAutosError('Vehicle listings are temporarily unavailable. Please try again shortly.')
+        setAutos([])
         setAutosLoading(false)
       })
     return () => { active = false }
-  }, [])
+  }, [inventoryRefreshKey])
 
   const openProperty = (property) => {
     setSelectedProperty(property)
@@ -323,7 +349,9 @@ function App() {
           <div className="property-results-bar"><span><strong>{filteredProperties.length}</strong> {filteredProperties.length === 1 ? 'Property' : 'Properties'} Available</span>{hasActiveFilters && <span className="filtered-label">Filtered results</span>}</div>
 
           {propertiesLoading ? (
-            <div className="no-results"><Search size={30} /><h3>Loading properties</h3><p>We're loading the latest available property opportunities.</p></div>
+            <div className="no-results" role="status"><Search size={30} /><h3>Loading properties</h3><p>We're loading the latest available property opportunities.</p></div>
+          ) : propertiesError ? (
+            <div className="no-results" role="alert"><Search size={30} /><h3>Property listings unavailable</h3><p>{propertiesError}</p><button className="outline-button" type="button" onClick={() => setInventoryRefreshKey((key) => key + 1)}>Try again</button></div>
           ) : filteredProperties.length > 0 ? (
             <div className="property-grid">
               {filteredProperties.map((property) => {
@@ -361,6 +389,8 @@ function App() {
             <div className="home-autos-grid" aria-label="Loading vehicle inventory">
               {[1, 2, 3].map((item) => <div className="home-auto-card home-auto-skeleton" key={item}><div /><span /><strong /><small /></div>)}
             </div>
+          ) : autosError ? (
+            <div className="no-results home-autos-empty" role="alert"><CarFront size={30} /><h3>Vehicle listings unavailable</h3><p>{autosError}</p><button className="outline-button" type="button" onClick={() => setInventoryRefreshKey((key) => key + 1)}>Try again</button></div>
           ) : autos.length ? (
             <div className="home-autos-grid">
               {autos.map((vehicle) => { const coverImage = vehicle.cover_image || (vehicle.images?.length ? vehicle.images[vehicle.images.length - 1] : null); return (
